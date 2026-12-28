@@ -1,0 +1,54 @@
+# Public Donkey Car tubs for E2E pre-training (about 500 MB in total), read by
+# `python -m autocar_delivery.dataset.donkey`. Each name becomes the session_id in the manifest.
+# split_hint "val" marks venues held out from training; they are never capped.
+
+defaults:
+  min_throttle: 0.05
+  max_frames_per_train_session: 4000
+  invert_steering: false
+
+sources:
+  - name: circuit_launch_1611
+    url: "https://media.githubusercontent.com/media/autorope/donkey_datasets/master/circuit_launch_20210716/circuit_launch_20210716_1611.tar.gz"
+    format: auto
+    split_hint: train
+  - name: circuit_launch_1715
+    url: "https://media.githubusercontent.com/media/autorope/donkey_datasets/master/circuit_launch_20210716/circuit_launch_20210716_1715.tar.gz"
+    format: auto
+    split_hint: train
+  - name: circuit_launch_ed_1
+    url: "https://media.githubusercontent.com/media/autorope/donkey_datasets/master/large_dataset/circuit_launch_ed_1.tar.gz"
+    format: auto
+    split_hint: train
+  - name: hive_fast_driving
+    url: "https://media.githubusercontent.com/media/autorope/donkey_datasets/master/large_dataset/hive_fast_driving.tar.gz"
+    format: auto
+    split_hint: train
+  - name: hive_left_lane
+    url: "https://media.githubusercontent.com/media/autorope/donkey_datasets/master/large_dataset/hive_left_lane_driving.tar.gz"
+    format: auto
+    split_hint: train
+  - name: hive_right_lane
+    url: "https://media.githubusercontent.com/media/autorope/donkey_datasets/master/large_dataset/hive_right_lane_driving.tar.gz"
+    format: auto
+    split_hint: train
+  - name: aws_reinvent
+    url: "https://media.githubusercontent.com/media/autorope/donkey_datasets/master/large_dataset/aws_reinvient_adam.tar.gz"
+    format: auto
+    split_hint: train
+  - name: driveway_120fov
+    url: "https://media.githubusercontent.com/media/autorope/donkey_datasets/master/large_dataset/driveway_120fov_leftlane.tar.gz"
+    format: auto
+    split_hint: train
+  - name: sim_warehouse
+    url: "https://media.githubusercontent.com/media/autorope/donkey_datasets/master/large_dataset/sim_warehouse_manual.tar.gz"
+    format: auto
+    split_hint: train
+  - name: ucsd_morn
+    url: "https://media.githubusercontent.com/media/autorope/donkey_datasets/master/large_dataset/ucsd_morn.tar.gz"
+    format: auto
+    split_hint: val
+  - name: jordan_valley_hk
+    url: "https://raw.githubusercontent.com/robocarstore/donkeycar-dataset/master/Hong%20Kong/Jordan%20Valley/tub_49_19-12-10.tar.gz"
+    format: auto
+    split_hint: val
