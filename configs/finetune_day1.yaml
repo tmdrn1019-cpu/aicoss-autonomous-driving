@@ -1,0 +1,34 @@
+# Stage 2: fine-tune on real AutoCar3G frames.
+# Pass the Stage-1 weights with --init-checkpoint, or training starts from random weights.
+# Omitted keys use the TrainConfig defaults; unknown keys are rejected.
+# Write exponents with a decimal point (3.0e-4): YAML reads 3e-4 as text.
+
+stage: "finetune"
+model_name: "resnet18"  # must match the Stage-1 checkpoint
+pretrained: false
+
+epochs: 25
+batch_size: 32
+learning_rate: 3.0e-4
+freeze_backbone_epochs: 2
+backbone_lr_scale: 0.1
+weight_decay: 1.0e-4
+use_cosine_lr: true
+early_stopping_patience: 6
+
+horizontal_flip_prob: 0.5
+steering_loss_weight: 1.0
+throttle_loss_weight: 0.5
+max_train_straight_ratio: 0.5
+
+num_workers: 2
+device: "cuda"
+seed: 42
+
+augment:
+  brightness_delta: 0.2
+  contrast_delta: 0.2
+  saturation_delta: 0.2
+  hue_delta: 0.03
+  blur_prob: 0.1
+  roi_vertical_jitter_ratio: 0.015

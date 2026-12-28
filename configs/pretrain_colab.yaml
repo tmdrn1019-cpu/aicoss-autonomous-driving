@@ -1,0 +1,35 @@
+# Stage 1: pre-train on public Donkey Car data (Colab GPU).
+# Omitted keys use the TrainConfig defaults; unknown keys are rejected.
+# Write exponents with a decimal point (3.0e-4): YAML reads 3e-4 as text.
+#
+# The result is a starting point for configs/finetune_day1.yaml, not a drivable model:
+# throttle_loss_weight 0 leaves the throttle output untrained.
+
+stage: "pretrain"
+model_name: "resnet18"
+pretrained: true  # ImageNet weights, downloaded on first use
+
+epochs: 20
+batch_size: 64
+learning_rate: 3.0e-4
+backbone_lr_scale: 0.3
+weight_decay: 1.0e-4
+use_cosine_lr: true
+early_stopping_patience: 5
+
+horizontal_flip_prob: 0.5
+steering_loss_weight: 1.0
+throttle_loss_weight: 0.0  # throttle scales differ between the source cars
+max_train_straight_ratio: 0.45
+
+num_workers: 2
+device: "cuda"
+seed: 42
+
+augment:
+  brightness_delta: 0.3
+  contrast_delta: 0.3
+  saturation_delta: 0.3
+  hue_delta: 0.08
+  blur_prob: 0.2
+  roi_vertical_jitter_ratio: 0.03

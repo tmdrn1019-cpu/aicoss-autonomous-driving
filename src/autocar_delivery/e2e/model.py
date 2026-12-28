@@ -45,17 +45,37 @@ class PilotNetLite(nn.Module):
         return self.layers(image)
 
 
-def build_e2e_model(model_name: str = "pilotnet_lite", dropout: float = 0.1) -> nn.Module:
-    """Build a randomly initialized model; dropout applies to pilotnet_lite only."""
+def build_e2e_model(
+    model_name: str = "pilotnet_lite", dropout: float = 0.1, pretrained: bool = False
+) -> nn.Module:
+    """Build a model; dropout applies to pilotnet_lite only.
+
+    pretrained=True starts resnet18 from ImageNet weights, which may download them.
+    """
     if model_name == "pilotnet_lite":
+        if pretrained:
+            raise ValueError("pretrained weights are only supported for 'resnet18'")
         return PilotNetLite(dropout)
     if model_name == "resnet18":
-        from torchvision.models import resnet18
+        from torchvision.models import ResNet18_Weights, resnet18
 
-        model = resnet18(weights=None)  # never download pretrained weights
+        model = resnet18(weights=ResNet18_Weights.DEFAULT if pretrained else None)
         model.fc = nn.Sequential(nn.Linear(model.fc.in_features, 2), _ControlActivation())
         return model
     raise ValueError(f"unknown model_name {model_name!r}; expected 'pilotnet_lite' or 'resnet18'")
+
+
+def split_backbone_and_head_params(
+    model: nn.Module,
+) -> tuple[list[nn.Parameter], list[nn.Parameter]]:
+    """Split all parameters into (feature backbone, control head)."""
+    if isinstance(model, PilotNetLite):
+        linears = [module for module in model.layers if isinstance(module, nn.Linear)]
+        head = [param for linear in linears for param in linear.parameters()]
+    else:
+        head = list(model.fc.parameters())
+    head_ids = {id(param) for param in head}
+    return [param for param in model.parameters() if id(param) not in head_ids], head
 
 
 def load_e2e_checkpoint(

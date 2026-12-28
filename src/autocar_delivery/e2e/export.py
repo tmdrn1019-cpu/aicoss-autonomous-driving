@@ -1,6 +1,11 @@
-"""ONNX export of trained checkpoints and its numerical parity check."""
+"""ONNX export of trained checkpoints and its numerical parity check.
 
+CLI: python -m autocar_delivery.e2e.export --checkpoint model.pt --output model.onnx --verify
+"""
+
+import argparse
 import inspect
+from collections.abc import Sequence
 from pathlib import Path
 
 import numpy as np
@@ -58,3 +63,29 @@ def verify_onnx_parity(
     if not max_abs_diff <= atol:  # also rejects NaN
         raise ValueError(f"ONNX parity failed: max abs diff {max_abs_diff} > {atol}")
     return max_abs_diff
+
+
+def _build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Export an E2E checkpoint to ONNX.")
+    parser.add_argument("--checkpoint", required=True)
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--opset", type=int, default=17)
+    parser.add_argument("--verify", action="store_true", help="compare PyTorch and ONNX outputs")
+    parser.add_argument("--atol", type=float, default=1e-4, help="tolerance for --verify")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    args = _build_parser().parse_args(argv)
+    onnx_path = export_checkpoint_to_onnx(args.checkpoint, args.output, args.opset)
+    print(f"exported {onnx_path}")
+    if args.verify:
+        preprocess = load_e2e_checkpoint(args.checkpoint)[1]["preprocess_config"]
+        shape = (1, 3, preprocess["input_height"], preprocess["input_width"])
+        sample = np.random.default_rng(0).standard_normal(shape, dtype=np.float32)
+        max_abs_diff = verify_onnx_parity(args.checkpoint, onnx_path, sample, args.atol)
+        print(f"max_abs_diff {max_abs_diff:.3e} (atol {args.atol:g})")
+
+
+if __name__ == "__main__":
+    main()

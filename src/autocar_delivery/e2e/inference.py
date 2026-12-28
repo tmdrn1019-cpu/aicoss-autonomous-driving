@@ -55,11 +55,21 @@ def _to_command(
 
 class PyTorchE2EPredictor:
     def __init__(
-        self, checkpoint_path: str | Path, app_cfg: AppConfig, device: str = "cpu"
+        self,
+        checkpoint_path: str | Path,
+        app_cfg: AppConfig,
+        device: str = "cpu",
+        allow_pretrain: bool = False,
     ) -> None:
         self._cfg = app_cfg
         self._device = device
         self._model, checkpoint = load_e2e_checkpoint(checkpoint_path, device)
+        if checkpoint.get("stage") == "pretrain" and not allow_pretrain:
+            raise ValueError(
+                "refusing to load a 'pretrain' stage checkpoint for driving inference "
+                "(throttle head is untrained); fine-tune first or pass allow_pretrain=True "
+                "for offline diagnostics"
+            )
         verify_preprocess_parity(checkpoint["preprocess_config"], app_cfg.e2e_preprocess)
 
     def predict(self, frame: Frame) -> ControlCommand:

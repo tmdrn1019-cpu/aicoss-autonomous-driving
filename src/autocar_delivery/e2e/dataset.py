@@ -13,6 +13,11 @@ import torch
 from torch.utils.data import Dataset
 
 from autocar_delivery.config import E2EPreprocessConfig
+from autocar_delivery.e2e.augment import (
+    AugmentConfig,
+    apply_image_augmentations,
+    jitter_roi_config,
+)
 from autocar_delivery.preprocessing import flip_frame_and_steering, preprocess_e2e_frame
 
 MANIFEST_COLUMNS = ("image_path", "steering", "throttle")
@@ -23,6 +28,7 @@ class DrivingSample:
     image_path: Path
     steering: float  # logical coordinates, before steering_sign
     throttle: float
+    session_id: str | None = None
 
 
 def load_driving_manifest(
@@ -49,7 +55,8 @@ def load_driving_manifest(
             image_path = root / (row["image_path"] or "")
             if not image_path.is_file():
                 raise FileNotFoundError(f"{where}: image not found: {image_path}")
-            samples.append(DrivingSample(image_path, steering, throttle))
+            session_id = (row.get("session_id") or "").strip() or None
+            samples.append(DrivingSample(image_path, steering, throttle, session_id))
     return samples
 
 
@@ -75,12 +82,14 @@ class E2EDrivingDataset(Dataset):
         input_color_order: str = "BGR",
         horizontal_flip_prob: float = 0.0,
         rng: random.Random | None = None,
+        augment_cfg: AugmentConfig | None = None,
     ) -> None:
         self.samples = samples
         self.preprocess_cfg = preprocess_cfg
         self.input_color_order = input_color_order
         self.horizontal_flip_prob = horizontal_flip_prob
         self.rng = rng or random.Random()
+        self.augment_cfg = augment_cfg
 
     def __len__(self) -> int:
         return len(self.samples)
@@ -90,8 +99,12 @@ class E2EDrivingDataset(Dataset):
         image, steering = _read_image(sample.image_path), sample.steering
         if self.horizontal_flip_prob > 0 and self.rng.random() < self.horizontal_flip_prob:
             image, steering = flip_frame_and_steering(image, steering)
-        chw = preprocess_e2e_frame(
-            image, self.preprocess_cfg, input_color_order=self.input_color_order
-        )
+        preprocess_cfg = self.preprocess_cfg
+        if self.augment_cfg is not None and self.augment_cfg.enabled:
+            image = apply_image_augmentations(image, self.augment_cfg, self.rng)
+            preprocess_cfg = jitter_roi_config(
+                preprocess_cfg, self.augment_cfg.roi_vertical_jitter_ratio, self.rng
+            )
+        chw = preprocess_e2e_frame(image, preprocess_cfg, input_color_order=self.input_color_order)
         target = torch.tensor([steering, sample.throttle], dtype=torch.float32)
         return torch.from_numpy(chw), target
