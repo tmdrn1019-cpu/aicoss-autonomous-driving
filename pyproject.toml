@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autocar-delivery"
+version = "0.1.0"
+description = "AutoCar3G autonomous delivery: shared core and sub-mission packages"
+requires-python = ">=3.10"
+dependencies = ["numpy", "PyYAML", "opencv-python"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

@@ -1,0 +1,42 @@
+# Every section and key below is required; unknown keys are rejected by load_config().
+# "Day-1 tunable" marks track- or hardware-dependent values not yet confirmed.
+
+camera:
+  width: 640  # Day-1 tunable
+  height: 480  # Day-1 tunable
+  fps: 30  # Day-1 tunable
+  color_order: "BGR"  # "BGR" or "RGB" (OpenCV default is BGR); Day-1 tunable
+  frame_timeout_s: 0.5  # Day-1 tunable
+
+e2e_preprocess:
+  # ROI bounds as fractions of the frame height / width.
+  roi_top_ratio: 0.35  # Day-1 tunable
+  roi_bottom_ratio: 1.0  # Day-1 tunable
+  roi_left_ratio: 0.0  # Day-1 tunable
+  roi_right_ratio: 1.0  # Day-1 tunable
+  # Must match the values the deployed model was trained with.
+  input_width: 224
+  input_height: 224
+  target_color_order: "RGB"
+  # Per channel, in target_color_order.
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+
+control_limits:
+  steering_min: -1.0  # Day-1 tunable
+  steering_max: 1.0  # Day-1 tunable
+  throttle_min: 0.0  # Day-1 tunable
+  throttle_max: 0.6  # conservative default cap; Day-1 tunable
+  steering_sign: 1  # 1 or -1; flip once the steering convention is verified; Day-1 tunable
+
+mission:
+  required_deliveries: 3
+  pickup_class_id: 0
+  pickup_class_name: "pickup_zone"  # Day-1 tunable
+  delivery_class_id: 1
+  delivery_class_name: "delivery_zone"  # Day-1 tunable
+  min_confidence: 0.5  # Day-1 tunable
+  confirm_frames: 3  # consecutive detections needed (debounce); Day-1 tunable
+  stop_duration_s: 3.0  # Day-1 tunable
+  retrigger_cooldown_s: 5.0  # ignore the same zone this long after resuming; Day-1 tunable
+  zone_bottom_y_ratio_threshold: 0.75  # bbox y2 / frame_height trigger; Day-1 tunable
