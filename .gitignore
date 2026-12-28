@@ -28,6 +28,12 @@ id_rsa*
 id_ed25519*
 .claude/settings.local.json
 
+# Local AI orchestration / personal rule overrides
+TASK.md
+TASK_*.md
+GEMINI.md
+CLAUDE.local.md
+
 # Python
 __pycache__/
 *.py[cod]

@@ -1,7 +1,7 @@
 # Project Rules
 
-Read by Claude Code (via CLAUDE.md), Antigravity (AGENTS.md), and Orca workers.
-This file is the single source of truth for this project, combining competition-specific setup, multi-model role rules, and shared-team Git/engineering standards.
+Read by AI coding tools (Antigravity via AGENTS.md, Claude Code via CLAUDE.md) and contributors.
+This file is the single source of truth for team-shared competition setup, Git collaboration, architecture, and AutoCar3G safety standards.
 
 ## Project
 
@@ -21,25 +21,6 @@ This file is the single source of truth for this project, combining competition-
   - `[붙임1] AICOSS 자율주행 경진대회 안내문.pdf` and any official competition handouts or rulebooks (e.g., `docs/official/`)
   - Unmodified upstream vendor or reference code (e.g., `vendor/`, `third_party/`, cloned `Autocar3G` reference repos)
   - Raw track-collected datasets (`data/raw/`) and archived/final competition weights or run logs (`weights/final/`, `runs/archive/`) unless explicitly requested
-
-## Role split
-
-- Implementer and reviewer must be different models. The same model must not approve code it wrote.
-- Claude designs, writes task specs, and makes the final call.
-- Default implementer: Gemini 4 Neon, high effort. Use it for repo-level edits, debugging, refactoring, and everyday features.
-- Complex architecture, security review, and cross-module investigation: Gemini 4 Neon, Xhigh effort.
-- Fast iteration on a clear task, adding tests, and conversion scripts: Gemini 4 Hydrogen.
-- Security, auth, payment, and data-deletion changes (as well as safety-critical vehicle actuator/override changes or raw-dataset deletion): Claude Opus 5.5 at high effort implements, and a human approves.
-- Free-model output is not merged until verified by tests or by a review from another model.
-- Only one worker may hold write access to a given set of files at a time.
-- Every task spec states: goal, files that may be edited, constraints, completion evidence, and the assigned model with the reason.
-- Gemini 4 Argon has been removed. Do not assign it.
-
-## When quota runs out
-
-- If a worker stops because of quota or an interruption, retry the same task with another model using `--retry-of`.
-- Every worker writes a progress file in the workspace (done, remaining, next step). A replacement worker reads that file first.
-- Do not repeat the same retry for the same cause. After 3 failed attempts, report to the user.
 
 ## Project and collaboration principles
 
