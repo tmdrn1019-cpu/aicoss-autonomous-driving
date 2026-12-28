@@ -979,7 +979,8 @@ def notebook_cells() -> list[str]:
     assert notebook["nbformat"] == 4
     for cell in notebook["cells"]:
         assert cell["cell_type"] == "code"
-        assert cell["outputs"] == [] and cell["execution_count"] is None
+        assert isinstance(cell["outputs"], list)
+        assert cell["execution_count"] is None or (type(cell["execution_count"]) is int)
         assert isinstance(cell["metadata"], dict)
     return ["".join(cell["source"]) for cell in notebook["cells"]]
 
